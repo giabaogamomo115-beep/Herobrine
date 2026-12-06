@@ -1,0 +1,48 @@
+
+name: Build Herobrine Power
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 8.1.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.1.1"
+
+      - name: Extract source ZIP
+        run: |
+          test -f "herobrine-power-mod (1).zip"
+          unzip -q "herobrine-power-mod (1).zip" -d project
+          test -f project/hp/build.gradle
+          test -f project/hp/settings.gradle
+
+      - name: Build mod
+        working-directory: project/hp
+        run: gradle build --no-daemon --stacktrace
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: herobrinepower-1.20.1
+          path: project/hp/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 14
